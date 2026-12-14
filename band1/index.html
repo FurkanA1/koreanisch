@@ -24,6 +24,7 @@ main{max-width:860px;margin:auto;padding:24px 16px 48px}
 .play{width:52px;height:52px;border-radius:50%;border:0;background:var(--red);color:#fff;font-size:20px;cursor:pointer;flex:none}
 .play:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .id{font-weight:900;font-size:20px}.ti{color:var(--mut);font-size:14px}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}.ctl .sp{display:flex;gap:6px}.ctl .sp button{border:1px solid var(--red);background:none;color:var(--ink);border-radius:20px;padding:5px 12px;cursor:pointer;font:14px system-ui,sans-serif}.ctl .sp button.on{background:var(--red);color:#fff}.vl{display:flex;align-items:center;gap:6px}.vl input{width:130px;accent-color:var(--red)}
 .bar{height:4px;background:light-dark(#eee,#333);border-radius:2px;margin:-4px 0 12px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--red)}
 .row{display:flex;gap:10px;align-items:flex-start;margin:6px 0;transition:opacity .2s}
 .row.r{flex-direction:row-reverse}
@@ -50,6 +51,7 @@ m.innerHTML=D.map((t,i)=>{
   const names=[...new Set(t.lines.map(l=>l[0]))];
   return `<section class="trk" id="t${i}"><div class="top"><button class="play" aria-label="Abspielen ${esc(t.id)}" data-i="${i}">▶</button><div><div class="id">${esc(t.id)}</div><div class="ti">${esc(t.title)}</div></div></div>
   <div class="bar"><i></i></div>
+  <div class="ctl"><div class="sp" role="group" aria-label="Tempo"><button data-r="0.75">0,75×</button><button data-r="0.9">0,9×</button><button data-r="1" class="on">1×</button></div><label class="vl">🔊<input type="range" min="0" max="1" step="0.05" value="1" aria-label="Lautstärke"></label></div>
   ${t.lines.map((l,j)=>{const k=AV[l[0]];const right=l[0]==='미아'||(names.length>1&&names.indexOf(l[0])%2===1&&l[0]!=='서연'&&l[0]!=='선생님');
    const pic=k?`<img src="img/av_${k}.png" alt="">`:'<span></span>';
    const nm=l[0]?esc(l[0]):esc(l[1]);
@@ -69,7 +71,10 @@ m.addEventListener('click',e=>{
 });
 document.querySelectorAll('.trk').forEach((sec,i)=>{
   const a=sec.querySelector('audio'),b=sec.querySelector('.play'),bar=sec.querySelector('.bar i'),rows=[...sec.querySelectorAll('.row')],t=D[i].times;
-  a.addEventListener('play',()=>{cur=a;b.textContent='❚❚';sec.classList.add('playing')});
+  let rate=1;const vi=sec.querySelector('.vl input');
+  sec.querySelectorAll('.sp button').forEach(x=>x.addEventListener('click',()=>{rate=+x.dataset.r;a.playbackRate=rate;sec.querySelectorAll('.sp button').forEach(y=>y.classList.toggle('on',y===x))}));
+  vi.addEventListener('input',()=>{a.volume=+vi.value});
+  a.addEventListener('play',()=>{cur=a;a.playbackRate=rate;a.volume=+vi.value;b.textContent='❚❚';sec.classList.add('playing')});
   const stop=()=>{b.textContent='▶';sec.classList.remove('playing');rows.forEach(r=>r.classList.remove('on'))};
   a.addEventListener('pause',stop);a.addEventListener('ended',stop);
   a.addEventListener('timeupdate',()=>{
